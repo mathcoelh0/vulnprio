@@ -1,0 +1,15 @@
+CVE,CVSS v3.0 Base Score,Risk,Host,Protocol,Port,Name
+CVE-2021-44228,10.0,Critical,srv-app-01,tcp,8080,Apache Log4j Remote Code Execution (Log4Shell)
+CVE-2021-44228,10.0,Critical,srv-app-02,tcp,8080,Apache Log4j Remote Code Execution (Log4Shell)
+CVE-2020-1472,10.0,Critical,srv-ad-01,tcp,445,Netlogon Elevation of Privilege (Zerologon)
+CVE-2024-3094,10.0,Critical,srv-build-01,tcp,22,XZ Utils Backdoor
+CVE-2023-38545,9.8,Critical,srv-app-01,tcp,0,curl SOCKS5 Heap Buffer Overflow
+CVE-2023-38545,9.8,Critical,srv-app-02,tcp,0,curl SOCKS5 Heap Buffer Overflow
+CVE-2024-6387,8.1,High,srv-bastion-01,tcp,22,OpenSSH Signal Handler Race Condition (regreSSHion)
+CVE-2021-3156,7.8,High,srv-bastion-01,tcp,0,Sudo Heap-Based Buffer Overflow (Baron Samedit)
+CVE-2023-4966,7.5,High,vpn-gw-01,tcp,443,Citrix NetScaler Information Disclosure (Citrix Bleed)
+CVE-2022-0778,7.5,High,srv-web-01,tcp,443,OpenSSL BN_mod_sqrt Infinite Loop
+CVE-2022-41091,5.4,Medium,ws-fin-014,tcp,0,Windows Mark of the Web Security Feature Bypass
+CVE-2023-24880,4.4,Medium,ws-fin-014,tcp,0,Windows SmartScreen Security Feature Bypass
+CVE-2023-24880,4.4,Medium,ws-rh-007,tcp,0,Windows SmartScreen Security Feature Bypass
+,,None,srv-app-01,tcp,0,Nessus Scan Information

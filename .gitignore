@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+# relatórios gerados localmente (os de exemplo ficam em examples/)
+relatorio*.md
+!examples/relatorio-exemplo.md
+fila*.csv
+prioridades.md

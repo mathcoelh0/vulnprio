@@ -1,0 +1,4 @@
+# Ativos críticos ("joias da coroa"): achados nesses hosts sobem um nível.
+srv-ad-01
+vpn-gw-01
+srv-build-01

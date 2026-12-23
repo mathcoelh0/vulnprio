@@ -1,0 +1,66 @@
+{
+ "status": "OK",
+ "_nota": "VALORES ILUSTRATIVOS para testes e exemplo. Rode o vulnprio online para os valores atuais.",
+ "data": [
+  {
+   "cve": "CVE-2021-44228",
+   "epss": "0.9440",
+   "percentile": "0.9998",
+   "date": "2026-12-22"
+  },
+  {
+   "cve": "CVE-2020-1472",
+   "epss": "0.9430",
+   "percentile": "0.9996",
+   "date": "2026-12-22"
+  },
+  {
+   "cve": "CVE-2024-3094",
+   "epss": "0.0300",
+   "percentile": "0.8600",
+   "date": "2026-12-22"
+  },
+  {
+   "cve": "CVE-2023-38545",
+   "epss": "0.0040",
+   "percentile": "0.7300",
+   "date": "2026-12-22"
+  },
+  {
+   "cve": "CVE-2024-6387",
+   "epss": "0.0800",
+   "percentile": "0.9200",
+   "date": "2026-12-22"
+  },
+  {
+   "cve": "CVE-2021-3156",
+   "epss": "0.6200",
+   "percentile": "0.9800",
+   "date": "2026-12-22"
+  },
+  {
+   "cve": "CVE-2023-4966",
+   "epss": "0.9420",
+   "percentile": "0.9995",
+   "date": "2026-12-22"
+  },
+  {
+   "cve": "CVE-2022-0778",
+   "epss": "0.0060",
+   "percentile": "0.7800",
+   "date": "2026-12-22"
+  },
+  {
+   "cve": "CVE-2022-41091",
+   "epss": "0.0450",
+   "percentile": "0.9000",
+   "date": "2026-12-22"
+  },
+  {
+   "cve": "CVE-2023-24880",
+   "epss": "0.0350",
+   "percentile": "0.8800",
+   "date": "2026-12-22"
+  }
+ ]
+}

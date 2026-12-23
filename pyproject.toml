@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vulnprio"
+version = "0.1.0"
+description = "Priorização de vulnerabilidades por risco real: CISA KEV + FIRST EPSS + CVSS, com mapeamento ISO 27001 e LGPD."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Matheus Coelho" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["vulnerability-management", "kev", "epss", "cvss", "iso27001", "lgpd", "nessus"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Environment :: Console",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+vulnprio = "vulnprio.cli:main"
+
+[tool.setuptools]
+packages = ["vulnprio"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
