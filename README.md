@@ -162,7 +162,7 @@ e CVSS dessas fixtures são **ilustrativos**.
 ## Autor
 
 **Matheus Coelho**, analista de Segurança da Informação (SOC, gestão de vulnerabilidades e GRC).
-[LinkedIn](https://www.linkedin.com/in/matheus-c-38396a2bb)
+[LinkedIn](https://www.linkedin.com/in/matheus-coelhosec/)
 
 ## Licença
 

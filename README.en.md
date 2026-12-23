@@ -54,6 +54,6 @@ to add that context.
 ## Author
 
 **Matheus Coelho**, Information Security Analyst (SOC, vulnerability management, GRC).
-[LinkedIn](https://www.linkedin.com/in/matheus-c-38396a2bb)
+[LinkedIn](https://www.linkedin.com/in/matheus-coelhosec/)
 
 License: [MIT](LICENSE)
