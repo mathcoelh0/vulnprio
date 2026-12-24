@@ -15,7 +15,11 @@ from .scoring import PRIORITIES, Policy
 
 
 def _pct(x: float | None) -> str:
-    return "—" if x is None else f"{x * 100:.1f}%".replace(".", ",")
+    """Probabilidade em %. Abaixo de 1, nunca arredonda para 100%."""
+    if x is None:
+        return "—"
+    value = min(x * 100, 99.9) if x < 1 else 100.0
+    return f"{value:.1f}%".replace(".", ",")
 
 
 def _pctl(x: float) -> str:

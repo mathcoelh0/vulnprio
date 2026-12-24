@@ -73,3 +73,10 @@ def test_kev_adds_incident_and_lgpd_48():
     v = classify(Vuln("CVE-X", kev=kev()), POLICY, TODAY)
     refs = [ref for ref, _ in map_controls(v)]
     assert "A.5.25" in refs and "LGPD Art. 48" in refs
+
+
+def test_epss_display_never_rounds_to_100():
+    from vulnprio.report import _pct
+    assert _pct(0.99954) == "99,9%"
+    assert _pct(0.10) == "10,0%"
+    assert _pct(None) == "—"
