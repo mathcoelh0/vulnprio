@@ -65,6 +65,7 @@ def insights(vulns: list[Vuln], policy: Policy) -> dict:
         "kev_medium_or_low": [v.cve for v in kev_medium_or_low],
         "critical_without_exploitation": [v.cve for v in critical_quiet],
         "by_priority": {p: sum(1 for v in vulns if v.priority == p) for p in PRIORITIES},
+        "has_epss": any(v.epss is not None for v in vulns),
     }
 
 
@@ -109,7 +110,7 @@ def to_markdown(vulns: list[Vuln], policy: Policy, provenance: dict[str, str], t
     if ins["critical_without_exploitation"]:
         bullets.append(
             f"**{len(ins['critical_without_exploitation'])}** CVEs *Críticas* pelo CVSS não têm sinal de "
-            f"exploração (fora do KEV, EPSS abaixo de {_pct(policy.epss_high)}): "
+            f"exploração ({'fora do KEV, EPSS abaixo de ' + _pct(policy.epss_high) if ins['has_epss'] else 'fora do KEV'}): "
             f"{', '.join(ins['critical_without_exploitation'])}. Corrigir, sim, mas depois das exploradas."
         )
     if not bullets:

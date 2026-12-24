@@ -58,3 +58,15 @@ def test_cli_without_cves_fails_cleanly(tmp_path):
     empty = tmp_path / "vazio.txt"
     empty.write_text("nada aqui", encoding="utf-8")
     assert main([str(empty), "--offline", str(FIXTURES)]) == 1
+
+
+def test_report_does_not_claim_epss_when_unavailable(tmp_path):
+    import shutil
+    offline = tmp_path / "sem-epss"
+    offline.mkdir()
+    for name in ("kev.json", "nvd.json"):
+        shutil.copy(FIXTURES / name, offline / name)
+    out = tmp_path / "r.md"
+    assert main(["--cve", *CVES.split(), "--offline", str(offline), "--today", "2026-12-23", "-o", str(out)]) == 0
+    text = out.read_text(encoding="utf-8")
+    assert "fora do KEV)" in text and "EPSS abaixo" not in text
