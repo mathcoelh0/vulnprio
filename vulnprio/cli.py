@@ -8,11 +8,11 @@ from datetime import date
 from pathlib import Path
 
 from . import __version__
+from .engine import run
 from .inputs import load, parse_text
 from .report import to_csv, to_json, to_markdown
 from .scoring import PRIORITIES, Policy
-from .engine import run
-from .sources import Sources, SourceError
+from .sources import SourceError, Sources
 
 EXAMPLES = """
 exemplos:
@@ -32,7 +32,11 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    p.add_argument("inputs", nargs="*", help="CSV de scanner (Nessus etc.) ou qualquer arquivo com CVEs; '-' lê da entrada padrão")
+    p.add_argument(
+        "inputs",
+        nargs="*",
+        help="CSV de scanner (Nessus etc.) ou qualquer arquivo com CVEs; '-' lê da entrada padrão",
+    )
     p.add_argument("--cve", nargs="+", default=[], metavar="CVE", help="CVEs informadas direto na linha de comando")
     p.add_argument("-f", "--format", choices=("md", "csv", "json"), default="md", help="formato de saída (padrão: md)")
     p.add_argument("-o", "--output", help="arquivo de saída (padrão: tela)")

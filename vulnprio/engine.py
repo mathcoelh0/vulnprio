@@ -7,7 +7,7 @@ from datetime import date
 from .compliance import map_controls
 from .models import Finding, Vuln
 from .scoring import Policy, classify, sort_key
-from .sources import Sources, SourceError, log
+from .sources import SourceError, Sources, log
 
 
 def consolidate(findings: list[Finding], critical_hosts: set[str] | None = None) -> dict[str, Vuln]:
@@ -59,6 +59,8 @@ def run(
                 v.cvss = entry.cvss
                 v.cvss_version = entry.cvss_version
                 v.cvss_source = "NVD"
+            v.cvss_cna = entry.cvss_cna
+            v.cvss_cna_source = entry.cvss_cna_source
             v.cwes = list(entry.cwes)
             v.description = entry.description
         if not v.cwes and v.kev is not None:

@@ -12,4 +12,8 @@ CVE-2022-0778,7.5,High,srv-web-01,tcp,443,OpenSSL BN_mod_sqrt Infinite Loop
 CVE-2022-41091,5.4,Medium,ws-fin-014,tcp,0,Windows Mark of the Web Security Feature Bypass
 CVE-2023-24880,4.4,Medium,ws-fin-014,tcp,0,Windows SmartScreen Security Feature Bypass
 CVE-2023-24880,4.4,Medium,ws-rh-007,tcp,0,Windows SmartScreen Security Feature Bypass
+CVE-2023-0464,7.5,High,srv-web-01,tcp,443,OpenSSL X.509 Policy Constraints Denial of Service
+CVE-2024-0727,5.5,Medium,srv-app-02,tcp,0,OpenSSL PKCS12 NULL Pointer Dereference
+CVE-2023-46218,6.5,Medium,srv-app-01,tcp,0,curl Cookie Mixed Case PSL Bypass
+CVE-2022-40897,5.9,Medium,srv-ci-02,tcp,0,Python setuptools Regular Expression Denial of Service
 ,,None,srv-app-01,tcp,0,Nessus Scan Information

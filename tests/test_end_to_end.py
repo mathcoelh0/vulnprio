@@ -62,6 +62,7 @@ def test_cli_without_cves_fails_cleanly(tmp_path):
 
 def test_report_does_not_claim_epss_when_unavailable(tmp_path):
     import shutil
+
     offline = tmp_path / "sem-epss"
     offline.mkdir()
     for name in ("kev.json", "nvd.json"):
@@ -70,3 +71,31 @@ def test_report_does_not_claim_epss_when_unavailable(tmp_path):
     assert main(["--cve", *CVES.split(), "--offline", str(offline), "--today", "2026-12-23", "-o", str(out)]) == 0
     text = out.read_text(encoding="utf-8")
     assert "fora do KEV)" in text and "EPSS abaixo" not in text
+
+
+def test_report_flags_cvss_divergence_between_nvd_and_vendor(tmp_path):
+    """CVE fictícia: NVD 5.5, fabricante 9.8 -> prioridade pela maior e aviso no relatório."""
+    offline = tmp_path / "divergencia"
+    offline.mkdir()
+    cve = "CVE-2099-0001"
+    (offline / "kev.json").write_text(json.dumps({"catalogVersion": "teste", "vulnerabilities": []}))
+    (offline / "epss.json").write_text(
+        json.dumps({"data": [{"cve": cve, "epss": "0.001", "percentile": "0.1", "date": "2026-12-23"}]})
+    )
+    metrics = [
+        {"source": "nvd@nist.gov", "type": "Primary", "cvssData": {"baseScore": 5.5}},
+        {"source": "cna@exemplo.com", "type": "Secondary", "cvssData": {"baseScore": 9.8}},
+    ]
+    (offline / "nvd.json").write_text(
+        json.dumps({"vulnerabilities": [{"cve": {"id": cve, "metrics": {"cvssMetricV31": metrics}}}]})
+    )
+    md = tmp_path / "r.md"
+    js = tmp_path / "r.json"
+    base = ["--cve", cve, "--offline", str(offline), "--today", "2026-12-23"]
+    assert main([*base, "-o", str(md)]) == 0
+    assert main([*base, "-f", "json", "-o", str(js)]) == 0
+    text = md.read_text(encoding="utf-8")
+    assert "5.5 (Média) ⚠ fabricante 9.8" in text
+    assert "1** CVE tem notas da NVD e do fabricante em faixas diferentes" in text
+    row = json.loads(js.read_text(encoding="utf-8"))["vulnerabilities"][0]
+    assert row["priority"] == "P2" and row["cvss_divergent"] is True

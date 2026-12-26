@@ -27,10 +27,17 @@ def _pct(x: float) -> str:
     return f"{x * 100:.1f}%".replace(".", ",")
 
 
+def _cvss_label(v: Vuln) -> str:
+    if v.cvss_cna is not None and v.cvss is not None and v.cvss_cna > v.cvss:
+        return f"{v.cvss_cna:.1f} pelo fabricante; NVD {v.cvss:.1f}"
+    return f"{v.cvss_max:.1f}"
+
+
 def classify(v: Vuln, policy: Policy, today: date | None = None) -> Vuln:
     """Define prioridade, prazo e motivos. A primeira regra que casar vence."""
     today = today or date.today()
     reasons: list[str] = []
+    cvss = v.cvss_max  # a maior entre NVD e fabricante
 
     if v.kev is not None:
         priority = "P1"
@@ -41,16 +48,16 @@ def classify(v: Vuln, policy: Policy, today: date | None = None) -> Vuln:
     elif v.epss is not None and v.epss >= policy.epss_high:
         priority = "P2"
         reasons.append(f"alta probabilidade de exploração (EPSS {_pct(v.epss)})")
-    elif v.cvss is not None and v.cvss >= policy.cvss_critical:
+    elif cvss is not None and cvss >= policy.cvss_critical:
         priority = "P2"
-        reasons.append(f"CVSS crítico ({v.cvss:.1f}) sem exploração conhecida")
-    elif v.cvss is not None and v.cvss >= policy.cvss_high:
+        reasons.append(f"CVSS crítico ({_cvss_label(v)}) sem exploração conhecida")
+    elif cvss is not None and cvss >= policy.cvss_high:
         priority = "P3"
-        reasons.append(f"CVSS alto ({v.cvss:.1f})")
+        reasons.append(f"CVSS alto ({_cvss_label(v)})")
     elif v.epss is not None and v.epss >= policy.epss_low:
         priority = "P3"
         reasons.append(f"EPSS acima de {_pct(policy.epss_low)} ({_pct(v.epss)})")
-    elif v.cvss is None and v.epss is None:
+    elif cvss is None and v.epss is None:
         priority = "P3"
         reasons.append("sem CVSS nem EPSS: revisar manualmente")
     else:
@@ -74,6 +81,6 @@ def sort_key(v: Vuln) -> tuple:
         PRIORITIES.index(v.priority),
         0 if v.kev and v.kev.ransomware else 1,
         -(v.epss or 0.0),
-        -(v.cvss or 0.0),
+        -(v.cvss_max or 0.0),
         v.cve,
     )

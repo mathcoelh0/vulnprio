@@ -31,3 +31,29 @@ def test_parse_nvd_falls_back_to_cvss_40():
 def test_parse_nvd_without_metrics():
     entry = parse_nvd_cve({"id": "CVE-2099-0002"})
     assert entry.cvss is None and entry.cwes == [] and entry.description is None
+
+
+def test_parse_nvd_keeps_vendor_score_when_it_differs():
+    cve = {
+        "metrics": {
+            "cvssMetricV31": [
+                {"source": "nvd@nist.gov", "type": "Primary", "cvssData": {"baseScore": 5.5}},
+                {"source": "cna@exemplo.com", "type": "Secondary", "cvssData": {"baseScore": 10.0}},
+            ]
+        }
+    }
+    entry = parse_nvd_cve(cve)
+    assert entry.cvss == 5.5
+    assert entry.cvss_cna == 10.0 and entry.cvss_cna_source == "cna@exemplo.com"
+
+
+def test_parse_nvd_ignores_vendor_score_equal_to_nvd():
+    cve = {
+        "metrics": {
+            "cvssMetricV31": [
+                {"type": "Primary", "cvssData": {"baseScore": 9.8}},
+                {"type": "Secondary", "cvssData": {"baseScore": 9.8}},
+            ]
+        }
+    }
+    assert parse_nvd_cve(cve).cvss_cna is None

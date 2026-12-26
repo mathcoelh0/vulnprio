@@ -5,7 +5,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-from collections import Counter
 from datetime import date
 
 from . import __version__
@@ -37,6 +36,13 @@ def _cvss(v: Vuln) -> str:
     return "—" if v.cvss is None else f"{v.cvss:.1f}"
 
 
+def _cvss_cell(v: Vuln) -> str:
+    cell = f"{_cvss(v)} ({v.cvss_severity})"
+    if v.cvss_divergent:
+        cell += f" ⚠ fabricante {v.cvss_cna:.1f}"
+    return cell
+
+
 def _md(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
@@ -55,8 +61,8 @@ def insights(vulns: list[Vuln], policy: Policy) -> dict:
     critical_quiet = [
         v
         for v in vulns
-        if v.cvss is not None
-        and v.cvss >= policy.cvss_critical
+        if v.cvss_max is not None
+        and v.cvss_max >= policy.cvss_critical
         and not v.kev
         and (v.epss is None or v.epss < policy.epss_high)
     ]
@@ -70,6 +76,7 @@ def insights(vulns: list[Vuln], policy: Policy) -> dict:
         "critical_without_exploitation": [v.cve for v in critical_quiet],
         "by_priority": {p: sum(1 for v in vulns if v.priority == p) for p in PRIORITIES},
         "has_epss": any(v.epss is not None for v in vulns),
+        "cvss_divergent": [v.cve for v in vulns if v.cvss_divergent],
     }
 
 
@@ -112,10 +119,20 @@ def to_markdown(vulns: list[Vuln], policy: Policy, provenance: dict[str, str], t
             f"{', '.join(ins['kev_below_critical'])}."
         )
     if ins["critical_without_exploitation"]:
+        why = f"fora do KEV, EPSS abaixo de {_pct(policy.epss_high)}" if ins["has_epss"] else "fora do KEV"
         bullets.append(
             f"**{len(ins['critical_without_exploitation'])}** CVEs *Críticas* pelo CVSS não têm sinal de "
-            f"exploração ({'fora do KEV, EPSS abaixo de ' + _pct(policy.epss_high) if ins['has_epss'] else 'fora do KEV'}): "
+            f"exploração ({why}): "
             f"{', '.join(ins['critical_without_exploitation'])}. Corrigir, sim, mas depois das exploradas."
+        )
+    if ins["cvss_divergent"]:
+        detail = ", ".join(
+            f"{v.cve} (NVD {v.cvss:.1f}, fabricante {v.cvss_cna:.1f})" for v in vulns if v.cvss_divergent
+        )
+        n = len(ins["cvss_divergent"])
+        subject = "CVE tem" if n == 1 else "CVEs têm"
+        bullets.append(
+            f"**{n}** {subject} notas da NVD e do fabricante em faixas diferentes: {detail}. A priorização usa a maior."
         )
     if not bullets:
         bullets.append("Nesta amostra, a ordem por risco coincide com a ordem por CVSS.")
@@ -133,7 +150,7 @@ def to_markdown(vulns: list[Vuln], policy: Policy, provenance: dict[str, str], t
         hosts = str(len(v.hosts)) if v.hosts else "—"
         w(
             f"| {i} | **{v.priority}** | [{v.cve}](https://nvd.nist.gov/vuln/detail/{v.cve}) | "
-            f"{_cvss(v)} ({v.cvss_severity}) | {_pct(v.epss)} | {kev} | {hosts} | {v.due_date} | "
+            f"{_cvss_cell(v)} | {_pct(v.epss)} | {kev} | {hosts} | {v.due_date} | "
             f"{_md('; '.join(v.reasons))} |"
         )
     w("")
@@ -149,9 +166,14 @@ def to_markdown(vulns: list[Vuln], policy: Policy, provenance: dict[str, str], t
             if v.kev:
                 w(f"- **Produto:** {_product(v)}")
             w(f"- **Por quê:** {'; '.join(v.reasons)}")
+            if v.cvss_version:
+                origin = f" (v{v.cvss_version}, {v.cvss_source})"
+            else:
+                origin = f" ({v.cvss_source})" if v.cvss_source else ""
             w(
                 f"- **CVSS:** {_cvss(v)}"
-                + (f" (v{v.cvss_version}, {v.cvss_source})" if v.cvss_version else (f" ({v.cvss_source})" if v.cvss_source else ""))
+                + origin
+                + (f" · **fabricante:** {v.cvss_cna:.1f} ({v.cvss_cna_source})" if v.cvss_cna is not None else "")
                 + f" · **EPSS:** {_pct(v.epss)}"
                 + (f" (percentil {_pctl(v.epss_percentile)})" if v.epss_percentile is not None else "")
             )
@@ -193,10 +215,18 @@ def to_markdown(vulns: list[Vuln], policy: Policy, provenance: dict[str, str], t
     w("")
     w(f"1. **P1** ({policy.sla_label('P1')}): está no catálogo CISA KEV (exploração ativa confirmada).")
     w(f"2. **P2** ({policy.sla_label('P2')}): EPSS ≥ {_pct(policy.epss_high)} ou CVSS ≥ {policy.cvss_critical:.1f}.")
-    w(f"3. **P3** ({policy.sla_label('P3')}): CVSS ≥ {policy.cvss_high:.1f}, EPSS ≥ {_pct(policy.epss_low)}, ou sem dados.")
+    w(
+        f"3. **P3** ({policy.sla_label('P3')}): CVSS ≥ {policy.cvss_high:.1f}, "
+        f"EPSS ≥ {_pct(policy.epss_low)}, ou sem dados."
+    )
     w(f"4. **P4** ({policy.sla_label('P4')}): o restante.")
     w("")
     w("Hosts marcados como críticos sobem um nível. Os limites são configuráveis na linha de comando.")
+    w("")
+    w(
+        "**CVSS:** a coluna mostra a nota da análise da NVD. Quando o fabricante (CNA) publica outra nota, "
+        "a regra usa a maior das duas, e o símbolo ⚠ marca quando elas caem em faixas diferentes."
+    )
     w("")
     w("**Fontes:**")
     w("")
@@ -208,9 +238,24 @@ def to_markdown(vulns: list[Vuln], policy: Policy, provenance: dict[str, str], t
 
 
 FIELDS = [
-    "priority", "due_date", "cve", "cvss", "cvss_severity", "cvss_source", "epss",
-    "epss_percentile", "kev", "kev_ransomware", "kev_date_added", "hosts", "cwes",
-    "reasons", "controls",
+    "priority",
+    "due_date",
+    "cve",
+    "cvss",
+    "cvss_severity",
+    "cvss_source",
+    "cvss_cna",
+    "cvss_cna_source",
+    "cvss_divergent",
+    "epss",
+    "epss_percentile",
+    "kev",
+    "kev_ransomware",
+    "kev_date_added",
+    "hosts",
+    "cwes",
+    "reasons",
+    "controls",
 ]
 
 
@@ -222,6 +267,9 @@ def _row(v: Vuln) -> dict:
         "cvss": v.cvss,
         "cvss_severity": v.cvss_severity,
         "cvss_source": v.cvss_source,
+        "cvss_cna": v.cvss_cna,
+        "cvss_cna_source": v.cvss_cna_source,
+        "cvss_divergent": v.cvss_divergent,
         "epss": v.epss,
         "epss_percentile": v.epss_percentile,
         "kev": v.kev is not None,

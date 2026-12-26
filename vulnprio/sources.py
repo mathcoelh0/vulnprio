@@ -147,7 +147,7 @@ class Sources:
         return out
 
     # ---------- FIRST EPSS ----------
-    def epss(self, cves: list[str]) -> dict[str, tuple[float, float]]:
+    def epss(self, cves: list[str]) -> dict[str, tuple[float, float | None]]:
         """Retorna {cve: (epss, percentil)}. CVEs sem pontuação ficam de fora."""
         if not cves:
             return {}
@@ -177,11 +177,12 @@ class Sources:
         return self._parse_epss(result_rows)
 
     @staticmethod
-    def _parse_epss(rows: list[dict]) -> dict[str, tuple[float, float]]:
+    def _parse_epss(rows: list[dict]) -> dict[str, tuple[float, float | None]]:
         out = {}
         for row in rows:
             try:
-                out[row["cve"].upper()] = (float(row["epss"]), float(row["percentile"]))
+                pct = row.get("percentile")
+                out[row["cve"].upper()] = (float(row["epss"]), float(pct) if pct not in (None, "") else None)
             except (KeyError, TypeError, ValueError):
                 continue
         return out
@@ -193,10 +194,7 @@ class Sources:
         if self.offline_dir is not None:
             data = self._offline("nvd.json") or {}
             self.provenance["nvd"] = "NIST NVD (arquivo local)"
-            return {
-                item["cve"]["id"].upper(): parse_nvd_cve(item["cve"])
-                for item in data.get("vulnerabilities", [])
-            }
+            return {item["cve"]["id"].upper(): parse_nvd_cve(item["cve"]) for item in data.get("vulnerabilities", [])}
 
         out: dict[str, NvdEntry] = {}
         headers = {"apiKey": self.nvd_api_key} if self.nvd_api_key else {}
@@ -218,9 +216,7 @@ class Sources:
             if n:
                 time.sleep(pause)
             try:
-                payload = http_get_json(
-                    f"{NVD_URL}?{urllib.parse.urlencode({'cveId': cve})}", headers=headers
-                )
+                payload = http_get_json(f"{NVD_URL}?{urllib.parse.urlencode({'cveId': cve})}", headers=headers)
             except SourceError as exc:
                 log(f"[vulnprio] NVD: {cve} sem dados ({exc})")
                 continue
@@ -246,6 +242,7 @@ _CVSS_KEYS = (
 def parse_nvd_cve(cve: dict) -> NvdEntry:
     metrics = cve.get("metrics", {}) or {}
     score = version = vector = None
+    cna_score = cna_source = None
     for key, ver in _CVSS_KEYS:
         entries = metrics.get(key) or []
         if not entries:
@@ -256,6 +253,13 @@ def parse_nvd_cve(cve: dict) -> NvdEntry:
         score = data.get("baseScore")
         version = ver
         vector = data.get("vectorString")
+        # Notas "Secondary" são do fabricante/CNA. Guardamos a maior, se for diferente.
+        for entry in entries:
+            if entry is chosen or entry.get("type") != "Secondary":
+                continue
+            other = entry.get("cvssData", {}).get("baseScore")
+            if other is not None and other != score and (cna_score is None or other > cna_score):
+                cna_score, cna_source = other, entry.get("source")
         break
     cwes: list[str] = []
     for weakness in cve.get("weaknesses", []) or []:
@@ -274,4 +278,6 @@ def parse_nvd_cve(cve: dict) -> NvdEntry:
         cvss_vector=vector,
         cwes=cwes,
         description=description,
+        cvss_cna=float(cna_score) if cna_score is not None else None,
+        cvss_cna_source=cna_source,
     )

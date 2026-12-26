@@ -77,6 +77,19 @@ def test_kev_adds_incident_and_lgpd_48():
 
 def test_epss_display_never_rounds_to_100():
     from vulnprio.report import _pct
+
     assert _pct(0.99954) == "99,9%"
     assert _pct(0.10) == "10,0%"
     assert _pct(None) == "—"
+
+
+def test_vendor_score_drives_priority_and_flags_divergence():
+    v = classify(Vuln("CVE-X", cvss=5.5, cvss_cna=10.0, epss=0.001), POLICY, TODAY)
+    assert v.priority == "P2"  # 10.0 do fabricante, não 5.5 da NVD
+    assert v.cvss_severity == "Média"  # a faixa exibida continua sendo a da NVD
+    assert v.cvss_divergent
+    assert "fabricante" in v.reasons[0]
+
+
+def test_small_vendor_difference_is_not_divergence():
+    assert not Vuln("CVE-X", cvss=7.5, cvss_cna=8.1).cvss_divergent

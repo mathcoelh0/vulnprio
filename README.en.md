@@ -20,6 +20,7 @@ of what is being attacked.
 - Reads **Nessus CSV exports** (and similar scanner CSVs) or **any text containing CVE IDs**.
 - Consolidates by CVE and keeps the list of affected hosts.
 - Enriches with **KEV**, **EPSS** and **NVD** (CVSS, CWE, description).
+- Flags when **NVD and the vendor (CNA) disagree on CVSS** and ranks by the higher score.
 - Ranks into **P1–P4** with SLAs (48 h / 7 / 30 / 90 days) and **explains every decision**.
 - Bumps findings on **critical assets** you list by one level.
 - Maps findings to **ISO 27001:2022 Annex A** controls and **LGPD** articles.
@@ -35,6 +36,13 @@ vulnprio examples/nessus-exemplo.csv --critical-hosts examples/hosts-criticos.tx
 ```
 
 Requires Python 3.10+. Set `NVD_API_KEY` for faster NVD lookups, or use `--no-nvd`.
+
+## Real run
+
+Run on Windows on **2026-12-23** with live KEV, EPSS and NVD data over the example scenario: of the
+6 actively exploited CVEs, **3 would be "Medium" by CVSS**, and one of them had an **EPSS of only 2.3%**.
+
+![Real run report](https://raw.githubusercontent.com/mathcoelh0/vulnprio/main/docs/img/relatorio-real-2026-12-23.png)
 
 ## Ranking rules
 

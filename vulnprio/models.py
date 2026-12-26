@@ -35,6 +35,8 @@ class NvdEntry:
     cvss_vector: str | None
     cwes: list[str]
     description: str | None
+    cvss_cna: float | None = None  # nota do fabricante/CNA, quando difere da análise da NVD
+    cvss_cna_source: str | None = None
 
 
 @dataclass
@@ -47,6 +49,8 @@ class Vuln:
     cvss: float | None = None
     cvss_version: str | None = None
     cvss_source: str | None = None  # "NVD" ou "scanner"
+    cvss_cna: float | None = None  # nota publicada pelo fabricante (CNA) na NVD
+    cvss_cna_source: str | None = None
     epss: float | None = None
     epss_percentile: float | None = None
     kev: KevEntry | None = None
@@ -61,15 +65,34 @@ class Vuln:
 
     @property
     def cvss_severity(self) -> str:
-        """Faixa de severidade que o CVSS sozinho daria (para comparação)."""
-        if self.cvss is None:
-            return "Sem CVSS"
-        if self.cvss >= 9.0:
-            return "Crítica"
-        if self.cvss >= 7.0:
-            return "Alta"
-        if self.cvss >= 4.0:
-            return "Média"
-        if self.cvss > 0:
-            return "Baixa"
-        return "Nenhuma"
+        """Faixa de severidade que o CVSS sozinho daria (nota principal, para comparação)."""
+        return severity_band(self.cvss)
+
+    @property
+    def cvss_max(self) -> float | None:
+        """Maior nota entre NVD e fabricante: é a usada na priorização (postura conservadora)."""
+        scores = [s for s in (self.cvss, self.cvss_cna) if s is not None]
+        return max(scores) if scores else None
+
+    @property
+    def cvss_divergent(self) -> bool:
+        """NVD e fabricante discordam a ponto de mudar a faixa de severidade."""
+        return (
+            self.cvss is not None
+            and self.cvss_cna is not None
+            and severity_band(self.cvss) != severity_band(self.cvss_cna)
+        )
+
+
+def severity_band(score: float | None) -> str:
+    if score is None:
+        return "Sem CVSS"
+    if score >= 9.0:
+        return "Crítica"
+    if score >= 7.0:
+        return "Alta"
+    if score >= 4.0:
+        return "Média"
+    if score > 0:
+        return "Baixa"
+    return "Nenhuma"

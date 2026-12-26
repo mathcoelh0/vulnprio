@@ -1,7 +1,7 @@
 {
  "title": "CISA Catalog of Known Exploited Vulnerabilities",
- "catalogVersion": "2026.12.22",
- "dateReleased": "2026-12-22T17:44:22.387Z",
+ "catalogVersion": "2026.12.23",
+ "dateReleased": "2026-12-23T17:48:01.4745Z",
  "count": 6,
  "_nota": "Recorte do catálogo CISA KEV real (somente as CVEs do exemplo).",
  "vulnerabilities": [

@@ -1,5 +1,5 @@
 {
- "_nota": "Registros m\u00ednimos no formato da NVD API 2.0. CVSS e CWE para fins de exemplo; descri\u00e7\u00f5es omitidas.",
+ "_nota": "Registros m\u00ednimos no formato da NVD API 2.0: CVSS da NVD e CWE. Sem descri\u00e7\u00f5es.",
  "vulnerabilities": [
   {
    "cve": {
@@ -50,7 +50,7 @@
        "type": "Primary",
        "cvssData": {
         "version": "3.1",
-        "baseScore": 10.0
+        "baseScore": 5.5
        }
       }
      ]
@@ -303,6 +303,121 @@
        {
         "lang": "en",
         "value": "CWE-863"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2023-0464",
+    "descriptions": [],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "baseScore": 7.5
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-295"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2024-0727",
+    "descriptions": [],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "baseScore": 5.5
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-476"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2023-46218",
+    "descriptions": [],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "baseScore": 6.5
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": []
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2022-40897",
+    "descriptions": [],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "baseScore": 5.9
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-1333"
        }
       ]
      }

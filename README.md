@@ -6,6 +6,7 @@ Cruza o export do seu scanner com o catálogo **CISA KEV** (exploração ativa c
 motivo de cada decisão e enquadramento sugerido em **ISO/IEC 27001:2022** e **LGPD**.
 
 ![tests](https://github.com/mathcoelh0/vulnprio/actions/workflows/tests.yml/badge.svg)
+![codeql](https://github.com/mathcoelh0/vulnprio/actions/workflows/codeql.yml/badge.svg)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![deps](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen)
 ![license](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey)
@@ -19,8 +20,9 @@ motivo de cada decisão e enquadramento sugerido em **ISO/IEC 27001:2022** e **L
 O scanner entrega centenas de achados e o time ordena pelo CVSS. Só que o CVSS mede a **gravidade
 técnica** de uma falha, não a **chance de ela ser usada contra você**. Na prática:
 
+- o **Zerologon** (CVE-2020-1472) entrega o controlador de domínio, mas tem CVSS **5.5, "Média"**;
 - uma CVE "Média" (CVSS 4.4) pode estar sendo usada **agora** em campanhas de ransomware;
-- uma CVE "Crítica" (CVSS 9.8) pode nunca ter sido explorada fora de laboratório.
+- uma CVE com EPSS de 2,3% pode estar, mesmo assim, no catálogo de exploração confirmada da CISA.
 
 Ordenar só por CVSS manda o time corrigir primeiro o que assusta mais, e não o que está sendo atacado.
 
@@ -29,6 +31,7 @@ Ordenar só por CVSS manda o time corrigir primeiro o que assusta mais, e não o
 - Lê **export CSV do Nessus** (e de scanners com colunas parecidas) ou **qualquer texto com CVEs**.
 - Consolida por CVE, mantendo a lista de hosts afetados.
 - Enriquece com **KEV**, **EPSS** e **NVD** (CVSS, CWE e descrição).
+- Mostra quando a **NVD e o fabricante discordam do CVSS** e prioriza pela nota mais alta.
 - Classifica em **P1–P4** com prazo (48 h / 7 / 30 / 90 dias) e **explica o motivo** de cada decisão.
 - Sobe um nível o que afeta **ativos críticos** que você indicar.
 - Mapeia cada achado para controles do **Anexo A da ISO 27001:2022** e artigos da **LGPD**.
@@ -36,24 +39,41 @@ Ordenar só por CVSS manda o time corrigir primeiro o que assusta mais, e não o
 - Pode **quebrar o pipeline de CI** se aparecer algo P1 (`--fail-on P1`).
 - **Zero dependências**: só a biblioteca padrão do Python. Tem cache local e modo offline.
 
-## Exemplo
+## Execução real
+
+Rodado no Windows em **23/12/2026**, com KEV, EPSS e NVD consultados ao vivo, sobre o cenário de
+exemplo (hosts fictícios, CVEs reais):
+
+![Comando e resultado no PowerShell](https://raw.githubusercontent.com/mathcoelh0/vulnprio/main/docs/img/execucao-real-2026-12-23.png)
+
+![Relatório gerado: resumo e início da fila](https://raw.githubusercontent.com/mathcoelh0/vulnprio/main/docs/img/relatorio-real-2026-12-23.png)
+
+Das 6 CVEs exploradas ativamente, **3 seriam "Médias" pelo CVSS** e iriam para o fim da fila. Uma delas,
+o bypass do Mark of the Web (CVE-2022-41091), tinha **EPSS de só 2,3%**: nem o CVSS nem o EPSS, sozinhos,
+a colocariam no topo. O KEV colocou.
+
+## Exemplo reproduzível
 
 ```console
 $ vulnprio examples/nessus-exemplo.csv --critical-hosts examples/hosts-criticos.txt
 ```
 
-Trecho do relatório ([completo aqui](examples/relatorio-exemplo.md)). O exemplo usa hosts fictícios,
-o recorte real do KEV e valores ilustrativos de EPSS e CVSS ([detalhes](examples/dados-offline/LEIA-ME.md)):
+O exemplo agora tem 14 CVEs, incluindo 4 comuns sem exploração conhecida, para a fila mostrar todas as
+prioridades. Para rodar sem internet, use `--offline examples/dados-offline`: o KEV é um recorte real e os
+EPSS das 10 CVEs originais são os de 23/12/2026 ([detalhes](examples/dados-offline/LEIA-ME.md)).
+Trecho do [relatório completo](examples/relatorio-exemplo.md):
 
 > **O que o CVSS sozinho não mostraria**
 > - **6** CVEs estão sendo exploradas ativamente (CISA KEV), **5** delas usadas em campanhas de ransomware.
-> - **2** dessas teriam severidade *Média ou Baixa* pelo CVSS e ficariam no fim da fila: CVE-2022-41091, CVE-2023-24880.
-> - **2** CVEs *Críticas* pelo CVSS não têm sinal de exploração: CVE-2024-3094, CVE-2023-38545.
+> - **3** dessas teriam severidade *Média ou Baixa* pelo CVSS e ficariam no fim da fila: CVE-2020-1472, CVE-2023-24880, CVE-2022-41091.
 
-| Prioridade | CVE | CVSS | KEV | Motivo |
-|---|---|---|---|---|
-| **P1** | CVE-2023-24880 | 4.4 (Média) | sim, ransomware | explorada ativamente (CISA KEV desde 2023-03-14) |
-| **P2** | CVE-2023-38545 | 9.8 (Crítica) | — | CVSS crítico sem exploração conhecida |
+| Prioridade | CVE | CVSS | EPSS | KEV | Motivo |
+|---|---|---|---|---|---|
+| **P1** | CVE-2020-1472 | 5.5 (Média) | 99,4% | sim, ransomware | explorada ativamente |
+| **P1** | CVE-2022-41091 | 5.4 (Média) | 2,3% | sim, ransomware | explorada ativamente |
+| **P2** | CVE-2023-38545 | 9.8 (Crítica) | 78,3% | — | alta probabilidade de exploração |
+| **P3** | CVE-2023-0464 | 7.5 (Alta) | 0,4% | — | CVSS alto |
+| **P4** | CVE-2024-0727 | 5.5 (Média) | 0,3% | — | sem sinal de exploração e severidade moderada |
 
 ## Instalação
 
@@ -61,6 +81,8 @@ o recorte real do KEV e valores ilustrativos de EPSS e CVSS ([detalhes](examples
 git clone https://github.com/mathcoelh0/vulnprio.git
 cd vulnprio
 pip install .          # instala o comando vulnprio
+# ou direto do GitHub, sem clonar:
+# pip install git+https://github.com/mathcoelh0/vulnprio.git
 # ou, sem instalar nada:
 python -m vulnprio --help
 ```
@@ -97,6 +119,11 @@ pessoa do time consegue conferir por que uma CVE caiu onde caiu.
 
 Dentro da mesma prioridade, vêm primeiro as CVEs usadas em ransomware e, depois, as de maior EPSS e CVSS.
 Hosts listados em `--critical-hosts` sobem um nível (P3 vira P2, por exemplo).
+
+**CVSS da NVD x do fabricante.** A NVD faz a própria análise, e o fabricante (CNA) pode publicar outra
+nota. O relatório mostra a da NVD, porque é a que os scanners costumam exibir, e usa **a maior das duas**
+nas regras. Quando elas caem em faixas diferentes, a coluna marca ⚠ com a nota do fabricante
+(por exemplo, `5.5 (Média) ⚠ fabricante 9.8`) e o resumo lista essas CVEs.
 
 ## Fontes de dados
 
@@ -143,21 +170,31 @@ Cada achado recebe referências sugeridas:
 
 ## Roadmap
 
+- [x] Divergência de CVSS entre NVD e fabricante (0.1.0)
+- [ ] SSVC da CISA (Vulnrichment) como quarta fonte
 - [ ] Saída em HTML com gráficos
 - [ ] Contexto de exposição (internet / interna) por host
-- [ ] Importar exports do OpenVAS, Qualys e Trivy
+- [ ] Importar o formato `.nessus` e exports do OpenVAS, Qualys e Trivy
+- [ ] Relatório em inglês (`--lang en`)
 - [ ] Criar tickets no Jira direto a partir da fila
 - [ ] Acompanhar a evolução entre dois scans (o que entrou, o que foi corrigido)
 
 ## Testes
 
 ```bash
-pip install pytest
+pip install pytest ruff
 pytest
+ruff check . && ruff format --check .
 ```
 
-Os testes rodam offline com um recorte real do catálogo KEV em `tests/fixtures/`. Os valores de EPSS
-e CVSS dessas fixtures são **ilustrativos**.
+São 33 testes: regras de priorização, leitura de entradas, relatório, mapeamento de conformidade e o
+modo online com as APIs simuladas (fallback do KEV, lotes do EPSS, chave da NVD). Rodam offline, com o
+recorte real do KEV em `tests/fixtures/`. No GitHub Actions também rodam o ruff e o CodeQL.
+
+## Segurança
+
+Só os **IDs das CVEs** saem da sua máquina; hosts e demais dados do scanner nunca são enviados.
+Para reportar uma vulnerabilidade, veja o [SECURITY.md](SECURITY.md).
 
 ## Autor
 
