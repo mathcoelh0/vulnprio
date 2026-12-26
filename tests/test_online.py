@@ -45,7 +45,7 @@ def test_kev_falls_back_to_github_mirror_and_caches(online, monkeypatch):
     kev = online.kev()
     assert calls == list(KEV_URLS)
     assert kev["CVE-2020-1472"].ransomware is True
-    assert "raw.githubusercontent.com" in online.provenance["kev"]
+    assert online.provenance["kev"].endswith(f"{KEV_URLS[1]})")
 
     calls.clear()
     online.kev()  # segunda vez vem do cache
